@@ -270,7 +270,7 @@
     </style><script type="importmap">
         { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm" } }
     </script></head><body><div id="loader"><div class="spinner"></div><div class="loader-text">SYSTEM INITIALIZING</div></div><div id="canvas-container"></div><div id="title-container" class="fx-wipe fx-playing"><div class="title-ornament title-ornament-top" aria-hidden="true"><span class="orn-line"></span><span class="orn-star">✦</span><span class="orn-flake">❄</span><span class="orn-star">✦</span><span class="orn-line"></span></div><div class="title-body"><span class="title-sparkle sp-1" aria-hidden="true">✦</span><span class="title-sparkle sp-2" aria-hidden="true">❄</span><span class="title-sparkle sp-3" aria-hidden="true">✦</span><span class="title-sparkle sp-4" aria-hidden="true">✧</span><div class="title-line-wrap line-1"><h1 id="display-line1" class="title-line">Merry</h1></div><div class="title-line-wrap line-2"><h1 id="display-line2" class="title-line">Christmas</h1></div></div><div class="title-ornament title-ornament-bottom" aria-hidden="true"><span class="orn-line"></span><span class="orn-diamond">◆</span><span class="orn-star">✦</span><span class="orn-diamond">◆</span><span class="orn-line"></span></div></div><div id="ui-layer"><div id="top-right-controls"><button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()" style="padding: 6px 12px;">⛶ 全屏显示</button><button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()" style="padding: 6px 12px;">👁 隐藏界面</button></div><div id="left-sidebar"><div class="top-left-panel glass-panel"><div class="ui-title-main">场景定制</div> 
-                <div class="ui-title-sub">祝福语录</div><div class="control-row"><input type="text" id="input-line1" class="input-glass" placeholder="第一行文字" oninput="updateTextConfig(false)"><input type="text" id="input-line2" class="input-glass" placeholder="第二行文字" oninput="updateTextConfig(false)" style="margin-top:2px;"></div><div class="ui-title-sub">字体风格</div><select id="font-select" class="input-glass" onchange="updateTextConfig(false)"><option value="style1">书法韵味</option><option value="style2">古典衬线</option><option value="style3">优雅手写</option><option value="style4">艺术线条</option><option value="style5">复古重磅</option></select><div class="ui-title-sub">文字特效</div><div style="display:flex; gap:5px; align-items:center;"><select id="text-effect-select" class="input-glass" style="flex:1;" onchange="updateTextConfig(true)"><option value="wipe">流光擦除</option><option value="wipe-loop">循环擦除</option><option value="char">逐字浮现</option><option value="aurora">星辉流光</option></select><button class="elegant-btn" style="padding:0 8px; height:24px; flex-shrink:0;" onclick="replayTextEffect()" title="重播文字特效">✨ 重播</button></div><div class="control-row"><div class="ui-title-sub" style="margin-top:6px;">大小 & 颜色</div><div style="display:flex; gap:8px; align-items:center;"><input type="range" min="50" max="250" value="100" id="slider-fontsize" oninput="updateTextConfig(false)"><input type="color" id="color-picker" value="#fceea7" oninput="updateTextConfig(false)" style="width:30px; height:20px; border:none;"></div></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">背景音乐</div><div style="display:flex; gap:8px; margin-bottom:4px;"><button class="elegant-btn" onclick="toggleMusicPlay()" id="play-btn" style="flex:2; font-size:14px;">⏯</button><button class="elegant-btn" onclick="replayMusic()" style="flex:1; font-size:14px;">⟲</button></div><div class="control-row"><span class="control-label" style="text-align:center;">音量调节</span><input type="range" min="0" max="100" value="50" id="slider-volume" oninput="updateVolume(this.value)"></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">粒子控制</div><div class="particle-scroll-container"><div class="control-row"><span class="control-label">装饰密度 (树)</span><input type="range" min="500" max="3000" value="1500" id="slider-tree"></div><div class="control-row"><span class="control-label">星尘密度 (背景)</span><input type="range" min="500" max="5000" value="2500" id="slider-dust"></div><div class="control-row"><span class="control-label">雪花数量</span><input type="range" min="0" max="3000" step="100" value="1500" id="slider-snow-count" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">雪花大小</span><input type="range" min="0.05" max="0.3" step="0.01" value="0.12" id="slider-snow-size" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">下落速度</span><input type="range" min="1.0" max="8.0" step="0.5" value="3.5" id="slider-snow-speed" oninput="updateSnowSpeed(this.value)"></div></div><button class="elegant-btn" style="width:100%; margin-top:8px;" onclick="applyParticleSettings()">⚡ 重置场景</button></div><div class="top-left-panel glass-panel"><div class="ui-title-main">交互中控</div><div class="ui-title-sub">形态切换</div><div class="interaction-grid"><button class="elegant-btn" style="flex:1;" onclick="setMode('TREE')">聚合 (Space)</button><button class="elegant-btn" style="flex:1;" onclick="setMode('SCATTER')">散开 (Z)</button></div><button class="elegant-btn" style="width:100%;" onclick="triggerPhotoGrab()">抓取照片 (X)</button><div class="control-row" style="margin-top:8px;"><span class="control-label">旋转速度 (散开)</span><input type="range" min="0.1" max="5.0" step="0.1" value="1.4" oninput="updateRotationSpeed(this.value)"></div><div class="direction-pad"><div></div><div class="dir-btn" onmousedown="startRotate('up')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▲</div><div></div><div class="dir-btn" onmousedown="startRotate('left')" onmouseup="stopRotate()" onmouseleave="stopRotate()">◀</div><div class="dir-btn" onclick="resetRotation()" style="font-size:10px;">●</div><div class="dir-btn" onmousedown="startRotate('right')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▶</div><div></div><div class="dir-btn" onmousedown="startRotate('down')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▼</div><div></div></div></div></div><div class="bottom-left-panel glass-panel"><div class="ui-title-main" style="font-size:12px; margin-bottom:5px;">资源管理</div><label class="elegant-btn"> + 上传照片 <input type="file" id="file-input" multiple accept="image/*"> </label><button class="elegant-btn" onclick="openDeleteManager()">▣ 管理照片</button><label class="elegant-btn" id="music-upload-label"> ♫ 背景音乐 <input type="file" id="music-input" accept=".mp3,audio/mpeg"> </label><button class="elegant-btn" id="toggle-cam-btn" onclick="toggleCameraDisplay()">📷 隐藏画面</button></div></div><div id="gesture-hint">正在初始化系统...</div><div id="webcam-wrapper"><canvas id="webcam-canvas" width="320" height="240"></canvas><div id="cam-status"></div><div id="cam-msg">摄像头未启动</div><button id="cam-retry" class="cam-retry" title="重试摄像头">重试</button></div><video id="webcam-video" autoplay playsinline muted style="display:none"></video><div id="delete-manager" class="hidden"><div class="manager-title">照片库管理</div><div id="photo-grid"></div><div class="manager-actions"><button class="elegant-btn btn-red glass-panel" onclick="clearAllPhotos()" style="padding: 8px 20px;">清空所有</button><button class="elegant-btn glass-panel" onclick="closeDeleteManager()" style="padding: 8px 20px;">关闭</button></div></div><div id="mobile-bar">
+                <div class="ui-title-sub">祝福语录</div><div class="control-row"><input type="text" id="input-line1" class="input-glass" placeholder="第一行文字" oninput="updateTextConfig(false)"><input type="text" id="input-line2" class="input-glass" placeholder="第二行文字" oninput="updateTextConfig(false)" style="margin-top:2px;"></div><div class="ui-title-sub">字体风格</div><select id="font-select" class="input-glass" onchange="updateTextConfig(false)"><option value="style1">书法韵味</option><option value="style2">古典衬线</option><option value="style3">优雅手写</option><option value="style4">艺术线条</option><option value="style5">复古重磅</option></select><div class="ui-title-sub">文字特效</div><div style="display:flex; gap:5px; align-items:center;"><select id="text-effect-select" class="input-glass" style="flex:1;" onchange="updateTextConfig(true)"><option value="wipe">流光擦除</option><option value="wipe-loop">循环擦除</option><option value="char">逐字浮现</option><option value="aurora">星辉流光</option></select><button class="elegant-btn" style="padding:0 8px; height:24px; flex-shrink:0;" onclick="replayTextEffect()" title="重播文字特效">✨ 重播</button></div><div class="control-row"><div class="ui-title-sub" style="margin-top:6px;">大小 & 颜色</div><div style="display:flex; gap:8px; align-items:center;"><input type="range" min="50" max="250" value="100" id="slider-fontsize" oninput="updateTextConfig(false)"><input type="color" id="color-picker" value="#fceea7" oninput="updateTextConfig(false)" style="width:30px; height:20px; border:none;"></div></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">背景音乐</div><div style="display:flex; gap:8px; margin-bottom:4px;"><button class="elegant-btn" onclick="toggleMusicPlay()" id="play-btn" style="flex:2; font-size:14px;">⏯</button><button class="elegant-btn" onclick="replayMusic()" style="flex:1; font-size:14px;">⟲</button></div><div class="control-row"><span class="control-label" style="text-align:center;">音量调节</span><input type="range" min="0" max="100" value="50" id="slider-volume" oninput="updateVolume(this.value)"></div><div class="ui-title-sub" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:6px; margin-top:6px;">粒子控制</div><div class="particle-scroll-container"><div class="control-row"><span class="control-label">装饰密度 (树)</span><input type="range" min="500" max="3000" value="1500" id="slider-tree"></div><div class="control-row"><span class="control-label">星尘密度 (背景)</span><input type="range" min="500" max="5000" value="2500" id="slider-dust"></div><div class="control-row"><span class="control-label">雪花数量</span><input type="range" min="0" max="3000" step="100" value="1500" id="slider-snow-count" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">雪花大小</span><input type="range" min="0.05" max="0.3" step="0.01" value="0.12" id="slider-snow-size" onchange="updateSnowSettings()"></div><div class="control-row"><span class="control-label">下落速度</span><input type="range" min="1.0" max="8.0" step="0.5" value="3.5" id="slider-snow-speed" oninput="updateSnowSpeed(this.value)"></div></div><button class="elegant-btn" style="width:100%; margin-top:8px;" onclick="applyParticleSettings()">⚡ 重置场景</button></div><div class="top-left-panel glass-panel"><div class="ui-title-main">交互中控</div><div class="ui-title-sub">形态切换</div><div class="interaction-grid"><button class="elegant-btn" style="flex:1;" onclick="setMode('TREE')">聚合 (Space)</button><button class="elegant-btn" style="flex:1;" onclick="setMode('SCATTER')">散开 (Z)</button></div><button class="elegant-btn" style="width:100%;" onclick="triggerPhotoGrab()">抓取照片 (X)</button><div class="control-row" style="margin-top:8px;"><span class="control-label">旋转速度 (散开)</span><input type="range" min="0.1" max="5.0" step="0.1" value="1.4" oninput="updateRotationSpeed(this.value)"></div><div class="direction-pad"><div></div><div class="dir-btn" onmousedown="startRotate('up')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▲</div><div></div><div class="dir-btn" onmousedown="startRotate('left')" onmouseup="stopRotate()" onmouseleave="stopRotate()">◀</div><div class="dir-btn" onclick="resetRotation()" style="font-size:10px;">●</div><div class="dir-btn" onmousedown="startRotate('right')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▶</div><div></div><div class="dir-btn" onmousedown="startRotate('down')" onmouseup="stopRotate()" onmouseleave="stopRotate()">▼</div><div></div></div></div></div><div class="bottom-left-panel glass-panel"><div class="ui-title-main" style="font-size:12px; margin-bottom:5px;">资源管理</div><label class="elegant-btn"> + 上传照片 <input type="file" id="file-input" multiple accept="image/*"> </label><button class="elegant-btn" onclick="openDeleteManager()">▣ 管理照片</button><label class="elegant-btn" id="music-upload-label"> ♫ 背景音乐 <input type="file" id="music-input" accept=".mp3,audio/mpeg"> </label><button class="elegant-btn" id="toggle-cam-btn" onclick="toggleCameraDisplay()">📷 隐藏画面</button><button class="elegant-btn" id="export-html-btn" style="grid-column: span 2;" onclick="exportStandaloneHTML()">🎁 导出专属版 HTML</button></div></div><div id="gesture-hint">正在初始化系统...</div><div id="webcam-wrapper"><canvas id="webcam-canvas" width="320" height="240"></canvas><div id="cam-status"></div><div id="cam-msg">摄像头未启动</div><button id="cam-retry" class="cam-retry" title="重试摄像头">重试</button></div><video id="webcam-video" autoplay playsinline muted style="display:none"></video><div id="delete-manager" class="hidden"><div class="manager-title">照片库管理</div><div id="photo-grid"></div><div class="manager-actions"><button class="elegant-btn btn-red glass-panel" onclick="clearAllPhotos()" style="padding: 8px 20px;">清空所有</button><button class="elegant-btn glass-panel" onclick="closeDeleteManager()" style="padding: 8px 20px;">关闭</button></div></div><div id="mobile-bar">
             <button class="mbtn" id="mb-tree"><b>🎄</b><span>聚合</span></button>
             <button class="mbtn" id="mb-scatter"><b>✨</b><span>散开</span></button>
             <button class="mbtn" id="mb-grab"><b>🖼</b><span>抓图</span></button>
@@ -285,7 +285,7 @@
 
         // Clean Database Name
 const DB_NAME = "GrandTreeDB_v17_Clean"; 
-        const EXPORTED_DATA = null;
+        const EXPORTED_DATA = /*__EXPORTED_DATA_START__*/null/*__EXPORTED_DATA_END__*/;
 
         let CONFIG = {
             colors: { bg: 0x000000, champagneGold: 0xffd966, deepGreen: 0x03180a, accentRed: 0x990000 },
@@ -314,8 +314,28 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         async function init() {
             if (EXPORTED_DATA) {
                 document.body.classList.add('exported-mode');
-                CONFIG = EXPORTED_DATA.config;
-                setTimeout(() => applyTextConfig(EXPORTED_DATA.text.fontKey, EXPORTED_DATA.text.line1, EXPORTED_DATA.text.line2, EXPORTED_DATA.text.size, EXPORTED_DATA.text.color), 100);
+                if (EXPORTED_DATA.config) CONFIG = { ...CONFIG, ...EXPORTED_DATA.config };
+                const syncVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+                if (CONFIG.particles) { syncVal('slider-tree', CONFIG.particles.count); syncVal('slider-dust', CONFIG.particles.dustCount); }
+                if (CONFIG.snow) { syncVal('slider-snow-count', CONFIG.snow.count); syncVal('slider-snow-size', CONFIG.snow.sizeBase); syncVal('slider-snow-speed', CONFIG.snow.speed); }
+                if (EXPORTED_DATA.text) {
+                    const tx = EXPORTED_DATA.text;
+                    syncVal('input-line1', tx.line1 || "");
+                    syncVal('input-line2', tx.line2 || "");
+                    syncVal('font-select', tx.fontKey || "style1");
+                    syncVal('text-effect-select', tx.effect || "wipe");
+                    syncVal('slider-fontsize', tx.size || 100);
+                    syncVal('color-picker', tx.color || "#fceea7");
+                    setTimeout(() => applyTextConfig(tx.fontKey || "style1", tx.line1 || "", tx.line2 || "", tx.size || 100, tx.color || "#fceea7", tx.effect || "wipe", true), 80);
+                }
+                if (EXPORTED_DATA.titlePos) {
+                    const ct = document.getElementById('title-container');
+                    if (ct) {
+                        if (EXPORTED_DATA.titlePos.left) ct.style.left = EXPORTED_DATA.titlePos.left;
+                        if (EXPORTED_DATA.titlePos.top) ct.style.top = EXPORTED_DATA.titlePos.top;
+                        if (EXPORTED_DATA.titlePos.transform) ct.style.transform = EXPORTED_DATA.titlePos.transform;
+                    }
+                }
             }
 
             initThree(); setupEnvironment(); setupLights(); createTextures(); createParticles(); createDust(); createSnow(); createDefaultPhotos(); setupPostProcessing(); setupEvents(); animate();
@@ -1005,6 +1025,88 @@ window.addEventListener('keydown', (e) => {
         window.confirmDelete=(id,el)=>{deletePhotoFromDB(id);el.remove();const p=particleSystem.find(pa=>pa.photoId===id);if(p){photoMeshGroup.remove(p.mesh);particleSystem.splice(particleSystem.indexOf(p),1)}}
         window.clearAllPhotos=()=>{if(confirm("确定要清空所有照片吗？")){clearPhotosDB();particleSystem.filter(p=>p.type==='PHOTO').forEach(p=>photoMeshGroup.remove(p.mesh));particleSystem=particleSystem.filter(p=>p.type!=='PHOTO');window.openDeleteManager()}}
         window.closeDeleteManager=()=>{document.getElementById('delete-manager').classList.add('hidden')}
+
+        function blobToDataURL(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        window.exportStandaloneHTML = async () => {
+            const btn = document.getElementById('export-html-btn');
+            const origText = btn ? btn.innerText : '';
+            if (btn) { btn.innerText = '⏳ 正在打包照片与设置...'; btn.disabled = true; }
+            try {
+                const photos = await loadPhotosFromDB();
+                const musicBlob = await loadMusicFromDB();
+                const musicDataUrl = musicBlob ? await blobToDataURL(musicBlob) : null;
+                const ct = document.getElementById('title-container');
+                const payload = {
+                    exportedAt: new Date().toISOString(),
+                    config: JSON.parse(JSON.stringify(CONFIG)),
+                    text: {
+                        fontKey: document.getElementById('font-select').value,
+                        line1: document.getElementById('input-line1').value,
+                        line2: document.getElementById('input-line2').value,
+                        size: document.getElementById('slider-fontsize').value,
+                        color: document.getElementById('color-picker').value,
+                        effect: (document.getElementById('text-effect-select') || {}).value || 'wipe'
+                    },
+                    titlePos: ct && ct.style.left ? {
+                        left: ct.style.left,
+                        top: ct.style.top,
+                        transform: ct.style.transform || 'none'
+                    } : null,
+                    photos: (photos || []).map(p => ({ id: p.id, data: p.data })),
+                    music: musicDataUrl
+                };
+
+                let sourceHtml = '';
+                try {
+                    const res = await fetch(window.location.href.split('#')[0], { cache: 'no-store' });
+                    if (res.ok) sourceHtml = await res.text();
+                } catch (_) {}
+
+                if (!sourceHtml || !/const\s+EXPORTED_DATA\s*=/.test(sourceHtml)) {
+                    const clone = document.documentElement.cloneNode(true);
+                    const cc = clone.querySelector('#canvas-container');
+                    if (cc) cc.innerHTML = '';
+                    const pGrid = clone.querySelector('#photo-grid');
+                    if (pGrid) pGrid.innerHTML = '';
+                    const expBtn = clone.querySelector('#export-html-btn');
+                    if (expBtn) { expBtn.innerText = '🎁 导出专属版 HTML'; expBtn.removeAttribute('disabled'); }
+                    sourceHtml = '<!DOCTYPE html>' + clone.outerHTML;
+                }
+
+                const serialized = JSON.stringify(payload).replace(/</g, '\\u003c');
+                const markerRegex = /const\s+EXPORTED_DATA\s*=\s*\/\*__EXPORTED_DATA_START__\*\/[\s\S]*?\/\*__EXPORTED_DATA_END__\*\/;/;
+                if (!markerRegex.test(sourceHtml)) {
+                    throw new Error('未找到 EXPORTED_DATA 注入位置');
+                }
+                const outHtml = sourceHtml.replace(markerRegex, () => `const EXPORTED_DATA = /*__EXPORTED_DATA_START__*/${serialized}/*__EXPORTED_DATA_END__*/;`);
+                const outBlob = new Blob([outHtml], { type: 'text/html;charset=utf-8' });
+                const dlUrl = URL.createObjectURL(outBlob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = 'christmas-tree-exclusive.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
+
+                const photoCount = payload.photos.length;
+                const musicNote = payload.music ? '并包含背景音乐' : '（未上传背景音乐）';
+                alert(`导出成功！\n已打包 ${photoCount} 张照片${musicNote}及当前文字特效设置。\n文件名：christmas-tree-exclusive.html\n\n提示：如需发给朋友直接点开看，建议将导出的文件命名为 index.html 替换部署到 GitHub Pages（或通过本地 HTTP 服务打开；直接双击 file:// 可能因浏览器 ES 模块跨域限制无法运行）。`);
+            } catch (err) {
+                console.error('exportStandaloneHTML failed:', err);
+                alert('导出失败：' + (err && err.message ? err.message : err));
+            } finally {
+                if (btn) { btn.innerText = origText || '🎁 导出专属版 HTML'; btn.disabled = false; }
+            }
+        };
 
         function animate() {
             requestAnimationFrame(animate); const dt=Math.min(clock.getDelta(),0.05); const et=clock.getElapsedTime();
