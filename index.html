@@ -222,7 +222,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         function loadMusicFromDB(){if(EXPORTED_DATA && EXPORTED_DATA.music) return Promise.resolve(dataURLtoBlob(EXPORTED_DATA.music)); if(!db)return Promise.resolve(null);return new Promise(r=>{db.transaction('music',"readonly").objectStore('music').get('bgm').onsuccess=e=>r(e.target.result?e.target.result.data:null)});}
         function dataURLtoBlob(dataurl) { var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n); while(n--){ u8arr[n] = bstr.charCodeAt(n); } return new Blob([u8arr], {type:mime}); }
 
-        let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), handLandmarker, videoElement, caneTexture, bgmAudio=new Audio(); bgmAudio.loop=true; let isMusicPlaying=false;
+        let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), handLandmarker, videoElement, caneTexture, snowflakeTextures=[], topStar=null, bgmAudio=new Audio(); bgmAudio.loop=true; let isMusicPlaying=false;
 
         async function init() {
             if (EXPORTED_DATA) {
@@ -369,9 +369,147 @@ window.addEventListener('keydown', (e) => {
 
         function initThree() { const c=document.getElementById('canvas-container'); scene=new THREE.Scene(); scene.background=new THREE.Color(CONFIG.colors.bg); scene.fog=new THREE.FogExp2(CONFIG.colors.bg,0.01); camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.1,1000); camera.position.set(0,2,CONFIG.camera.z); renderer=new THREE.WebGLRenderer({antialias:!IS_MOBILE,alpha:false,powerPreference:"high-performance"}); renderer.setSize(window.innerWidth,window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio,IS_MOBILE?1.6:2)); renderer.toneMapping=THREE.ReinhardToneMapping; renderer.toneMappingExposure=2.2; c.appendChild(renderer.domElement); mainGroup=new THREE.Group(); scene.add(mainGroup); }
         function setupEnvironment() { const p=new THREE.PMREMGenerator(renderer); scene.environment=p.fromScene(new RoomEnvironment(),0.04).texture; }
-        function setupLights() { scene.add(new THREE.AmbientLight(0xffffff,0.6)); const i=new THREE.PointLight(0xffaa00,2,20); i.position.set(0,5,0); mainGroup.add(i); const s1=new THREE.SpotLight(0xffcc66,1200); s1.position.set(30,40,40); s1.angle=0.5; s1.penumbra=0.5; scene.add(s1); const s2=new THREE.SpotLight(0x6688ff,600); s2.position.set(-30,20,-30); scene.add(s2); const f=new THREE.DirectionalLight(0xffeebb,0.8); f.position.set(0,0,50); scene.add(f); }
-        function setupPostProcessing() { const r=new RenderPass(scene,camera); const b=new UnrealBloomPass(new THREE.Vector2(window.innerWidth,window.innerHeight),1.5,0.4,0.85); b.threshold=0.86; b.strength=IS_MOBILE?0.42:0.55; b.radius=IS_MOBILE?0.32:0.4; composer=new EffectComposer(renderer); composer.addPass(r); composer.addPass(b); }
-        function createTextures() { const c=document.createElement('canvas'); c.width=128; c.height=128; const x=c.getContext('2d'); x.fillStyle='#ffffff'; x.fillRect(0,0,128,128); x.fillStyle='#880000'; x.beginPath(); for(let i=-128;i<256;i+=32){x.moveTo(i,0);x.lineTo(i+32,128);x.lineTo(i+16,128);x.lineTo(i-16,0);} x.fill(); caneTexture=new THREE.CanvasTexture(c); caneTexture.wrapS=caneTexture.wrapT=THREE.RepeatWrapping; caneTexture.repeat.set(3,3); }
+        function setupLights() {
+            scene.add(new THREE.AmbientLight(0xffffff, 0.58));
+            const i = new THREE.PointLight(0xffffff, 2.2, 26); i.position.set(0, 5, 0); scene.add(i);
+            const s1 = new THREE.SpotLight(0xffffff, 1100); s1.position.set(30, 40, 40); s1.angle = 0.5; s1.penumbra = 0.5; scene.add(s1);
+            const s2 = new THREE.SpotLight(0xeef5ff, 500); s2.position.set(-30, 20, -30); scene.add(s2);
+            const f = new THREE.DirectionalLight(0xffffff, 0.78); f.position.set(0, 10, 50); scene.add(f);
+        }
+        function setupPostProcessing() {
+            const r = new RenderPass(scene, camera);
+            const b = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
+            b.threshold = 0.88;
+            b.strength = IS_MOBILE ? 0.30 : 0.40;
+            b.radius = IS_MOBILE ? 0.28 : 0.35;
+            composer = new EffectComposer(renderer);
+            composer.addPass(r);
+            composer.addPass(b);
+        }
+        function drawSnowflakePattern(variant) {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 256, 256);
+            ctx.save();
+            ctx.translate(128, 128);
+            ctx.strokeStyle = '#ffffff';
+            ctx.fillStyle = '#ffffff';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // 中心柔和冰晶光晕
+            const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 28);
+            g.addColorStop(0, 'rgba(255,255,255,0.95)');
+            g.addColorStop(0.5, 'rgba(255,255,255,0.35)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+
+            // 6 重对称晶体分支
+            for (let k = 0; k < 6; k++) {
+                ctx.save();
+                ctx.rotate((k * Math.PI) / 3);
+
+                if (variant === 0) {
+                    // 精细羊齿枝晶雪花
+                    ctx.lineWidth = 4.2;
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -110); ctx.stroke();
+                    const tiers = [
+                        { y: -32, len: 24, w: 3.0, sub: 0 },
+                        { y: -56, len: 34, w: 2.6, sub: 11 },
+                        { y: -80, len: 24, w: 2.2, sub: 8 },
+                        { y: -98, len: 13, w: 1.8, sub: 0 }
+                    ];
+                    tiers.forEach(tr => {
+                        for (const dir of [-1, 1]) {
+                            ctx.lineWidth = tr.w;
+                            const ex = dir * Math.sin(Math.PI / 3) * tr.len;
+                            const ey = tr.y - Math.cos(Math.PI / 3) * tr.len;
+                            ctx.beginPath(); ctx.moveTo(0, tr.y); ctx.lineTo(ex, ey); ctx.stroke();
+                            if (tr.sub > 0) {
+                                ctx.lineWidth = 1.6;
+                                const mx = ex * 0.55, my = tr.y + (ey - tr.y) * 0.55;
+                                ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + dir * tr.sub * 0.35, my - tr.sub); ctx.stroke();
+                                ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + dir * tr.sub, my - tr.sub * 0.2); ctx.stroke();
+                            }
+                        }
+                    });
+                    // 晶尖菱形
+                    ctx.beginPath(); ctx.moveTo(0, -118); ctx.lineTo(5, -109); ctx.lineTo(0, -101); ctx.lineTo(-5, -109); ctx.closePath(); ctx.fill();
+                } else if (variant === 1) {
+                    // 星芒六角晶盘雪花
+                    ctx.lineWidth = 4.5;
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -108); ctx.stroke();
+                    ctx.lineWidth = 2.6;
+                    for (const [y, len] of [[-40, 26], [-68, 32], [-90, 18]]) {
+                        for (const dir of [-1, 1]) {
+                            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(dir * len * 0.866, y - len * 0.5); ctx.stroke();
+                        }
+                    }
+                    // 30度短副晶针
+                    ctx.save();
+                    ctx.rotate(Math.PI / 6);
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(0, -52); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(0, -56, 3.2, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                    // 中环六边形结点
+                    ctx.beginPath(); ctx.arc(0, -28, 3.5, 0, Math.PI * 2); ctx.fill();
+                } else if (variant === 2) {
+                    // 蕾丝双环雪花
+                    ctx.lineWidth = 3.8;
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -112); ctx.stroke();
+                    // Y型分叉尖端
+                    ctx.lineWidth = 2.5;
+                    for (const dir of [-1, 1]) {
+                        ctx.beginPath(); ctx.moveTo(0, -86); ctx.lineTo(dir * 18, -108); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(0, -60); ctx.lineTo(dir * 28, -82); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(dir * 18, -50); ctx.stroke();
+                    }
+                    // 连接六角细丝
+                    ctx.lineWidth = 2.2;
+                    const p1x = Math.sin(Math.PI / 3) * 34, p1y = -Math.cos(Math.PI / 3) * 34;
+                    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(p1x, p1y); ctx.stroke();
+                    const p2x = Math.sin(Math.PI / 3) * 56, p2y = -Math.cos(Math.PI / 3) * 56;
+                    ctx.beginPath(); ctx.moveTo(0, -56); ctx.lineTo(p2x, p2y); ctx.stroke();
+                } else {
+                    // 精巧霜花星芒
+                    ctx.lineWidth = 4.0;
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -106); ctx.stroke();
+                    ctx.lineWidth = 2.4;
+                    for (const [y, len] of [[-26, 18], [-48, 28], [-72, 24], [-92, 12]]) {
+                        for (const dir of [-1, 1]) {
+                            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(dir * len * 0.85, y - len * 0.55); ctx.stroke();
+                        }
+                    }
+                    ctx.beginPath(); ctx.arc(0, -110, 4.0, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 中心六角晶格
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+                const a = (k * Math.PI) / 3;
+                const x = Math.sin(a) * 16, y = -Math.cos(a) * 16;
+                if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = Math.min(8, renderer && renderer.capabilities ? renderer.capabilities.getMaxAnisotropy() : 1);
+            tex.needsUpdate = true;
+            return tex;
+        }
+        function createTextures() {
+            const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#880000'; x.beginPath(); for (let i = -128; i < 256; i += 32) { x.moveTo(i, 0); x.lineTo(i + 32, 128); x.lineTo(i + 16, 128); x.lineTo(i - 16, 0); } x.fill(); caneTexture = new THREE.CanvasTexture(c); caneTexture.wrapS = caneTexture.wrapT = THREE.RepeatWrapping; caneTexture.repeat.set(3, 3);
+            snowflakeTextures = [0, 1, 2, 3].map(v => drawSnowflakePattern(v));
+        }
 
         window.updateSnowSettings=()=> { CONFIG.snow.sizeBase=parseFloat(document.getElementById('slider-snow-size').value); CONFIG.snow.count=parseInt(document.getElementById('slider-snow-count').value); createSnow(); };
         window.updateSnowSpeed=(v)=> { CONFIG.snow.speed=parseFloat(v); };
@@ -392,7 +530,19 @@ window.addEventListener('keydown', (e) => {
 
         class Particle {
             constructor(m,t,d=false){this.mesh=m;this.type=t;this.isDust=d;this.posTree=new THREE.Vector3();this.posScatter=new THREE.Vector3();this.baseScale=m.scale.x;this.photoId=null;const s=(t==='PHOTO')?0.3:2.0;this.spinSpeed=new THREE.Vector3((Math.random()-0.5)*s,(Math.random()-0.5)*s,(Math.random()-0.5)*s);this.calcPos();}
-            calcPos(){const h=CONFIG.particles.treeHeight;let t=Math.pow(Math.random(),0.8);const y=(t*h)-(h/2);let rm=Math.max(0.5,CONFIG.particles.treeRadius*(1.0-t));const a=t*50*Math.PI+Math.random()*Math.PI;const r=rm*(0.8+Math.random()*0.4);this.posTree.set(Math.cos(a)*r,y,Math.sin(a)*r);let rs=this.isDust?(12+Math.random()*20):(8+Math.random()*12);const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);this.posScatter.set(rs*Math.sin(ph)*Math.cos(th),rs*Math.sin(ph)*Math.sin(th),rs*Math.cos(ph));}
+            calcPos(){
+                const h=CONFIG.particles.treeHeight;
+                let t=Math.pow(Math.random(),0.82);
+                const y=(t*h)-(h/2);
+                const layerWave = (this.type === 'PHOTO') ? 1.0 : (0.9 + 0.14 * Math.sin(t * Math.PI * 12));
+                let rm=Math.max(0.4,CONFIG.particles.treeRadius*(1.0-t)*layerWave);
+                const a=t*54*Math.PI+Math.random()*Math.PI*2;
+                const r=(this.type==='PHOTO') ? rm*(0.88+Math.random()*0.22) : rm*(0.42+0.64*Math.pow(Math.random(),0.55));
+                this.posTree.set(Math.cos(a)*r,y,Math.sin(a)*r);
+                let rs=this.isDust?(12+Math.random()*20):(8+Math.random()*12);
+                const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+                this.posScatter.set(rs*Math.sin(ph)*Math.cos(th),rs*Math.sin(ph)*Math.sin(th),rs*Math.cos(ph));
+            }
             update(dt,mode,ft){
                 let tg=this.posTree; if(mode==='SCATTER')tg=this.posScatter; else if(mode==='FOCUS'){if(this.mesh===ft){let off=new THREE.Vector3(0,1,38);if(STATE.focusType===1)off.set(-4,2,35);else if(STATE.focusType===2)off.set(3,0,32);else if(STATE.focusType===3)off.set(0,-2.5,30);const im=new THREE.Matrix4().copy(mainGroup.matrixWorld).invert();tg=off.applyMatrix4(im);}else tg=this.posScatter;}
                 const ls=(mode==='FOCUS'&&this.mesh===ft)?8.0:4.0; this.mesh.position.lerp(tg,ls*dt);
@@ -402,16 +552,133 @@ window.addEventListener('keydown', (e) => {
             }
         }
 
-        function createParticles() {
-            const sg=new THREE.SphereGeometry(0.5,32,32); const bg=new THREE.BoxGeometry(0.55,0.55,0.55); const c=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-0.5,0),new THREE.Vector3(0,0.3,0),new THREE.Vector3(0.1,0.5,0),new THREE.Vector3(0.3,0.4,0)]); const cg=new THREE.TubeGeometry(c,16,0.08,8,false);
-            const gm=new THREE.MeshStandardMaterial({color:CONFIG.colors.champagneGold,metalness:1,roughness:0.1,envMapIntensity:2,emissive:0x443300,emissiveIntensity:0.3});
-            const grm=new THREE.MeshStandardMaterial({color:CONFIG.colors.deepGreen,metalness:0.2,roughness:0.8,emissive:0x002200,emissiveIntensity:0.2});
-            const rm=new THREE.MeshPhysicalMaterial({color:CONFIG.colors.accentRed,metalness:0.3,roughness:0.2,clearcoat:1,emissive:0x330000});
-            const cm=new THREE.MeshStandardMaterial({map:caneTexture,roughness:0.4});
-            for(let i=0;i<CONFIG.particles.count;i++){const r=Math.random();let m,t;if(r<0.4){m=new THREE.Mesh(bg,grm);t='BOX';}else if(r<0.7){m=new THREE.Mesh(bg,gm);t='GOLD_BOX';}else if(r<0.92){m=new THREE.Mesh(sg,gm);t='GOLD_SPHERE';}else if(r<0.97){m=new THREE.Mesh(sg,rm);t='RED';}else{m=new THREE.Mesh(cg,cm);t='CANE';}const s=0.4+Math.random()*0.5;m.scale.set(s,s,s);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);mainGroup.add(m);particleSystem.push(new Particle(m,t,false));}
-            const st=new THREE.Mesh(new THREE.OctahedronGeometry(1.2,0),new THREE.MeshStandardMaterial({color:0xffdd88,emissive:0xffaa00,emissiveIntensity:1,metalness:1,roughness:0}));st.position.set(0,CONFIG.particles.treeHeight/2+1.2,0);mainGroup.add(st);mainGroup.add(photoMeshGroup);
+        function createCrossedSnowflakeGeometry(size = 1.0) {
+            const p1 = new THREE.PlaneGeometry(size, size);
+            const p2 = new THREE.PlaneGeometry(size, size);
+            p2.rotateY(Math.PI / 2);
+            const pos1 = p1.attributes.position.array;
+            const pos2 = p2.attributes.position.array;
+            const norm1 = p1.attributes.normal.array;
+            const norm2 = p2.attributes.normal.array;
+            const uv1 = p1.attributes.uv.array;
+            const uv2 = p2.attributes.uv.array;
+            const idx1 = p1.index.array;
+            const idx2 = p2.index.array;
+
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(pos1.length + pos2.length);
+            positions.set(pos1, 0);
+            positions.set(pos2, pos1.length);
+
+            const normals = new Float32Array(norm1.length + norm2.length);
+            normals.set(norm1, 0);
+            normals.set(norm2, norm1.length);
+
+            const uvs = new Float32Array(uv1.length + uv2.length);
+            uvs.set(uv1, 0);
+            uvs.set(uv2, uv1.length);
+
+            const vOffset = p1.attributes.position.count;
+            const indices = new Uint16Array(idx1.length + idx2.length);
+            indices.set(idx1, 0);
+            for (let i = 0; i < idx2.length; i++) indices[idx1.length + i] = idx2[i] + vOffset;
+
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+            geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+            geo.setIndex(new THREE.BufferAttribute(indices, 1));
+            p1.dispose(); p2.dispose();
+            return geo;
         }
-        function createDust(){const g=new THREE.TetrahedronGeometry(0.08,0);const m=new THREE.MeshBasicMaterial({color:0xffeebb,transparent:true,opacity:0.8});for(let i=0;i<CONFIG.particles.dustCount;i++){const ms=new THREE.Mesh(g,m);ms.scale.setScalar(0.5+Math.random());mainGroup.add(ms);particleSystem.push(new Particle(ms,'DUST',true));}}
+
+        function createFivePointedStarGeometry(outerR = 1.75, innerR = 0.72, depth = 0.52) {
+            const perimeter = [];
+            for (let i = 0; i < 10; i++) {
+                const angle = Math.PI / 2 + (i * Math.PI) / 5;
+                const r = (i % 2 === 0) ? outerR : innerR;
+                perimeter.push([Math.cos(angle) * r, Math.sin(angle) * r, 0]);
+            }
+            const frontApex = [0, 0, depth];
+            const backApex = [0, 0, -depth];
+            const verts = [];
+            const pushTri = (a, b, c) => { verts.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); };
+            for (let i = 0; i < 10; i++) {
+                const pA = perimeter[i];
+                const pB = perimeter[(i + 1) % 10];
+                pushTri(frontApex, pA, pB);
+                pushTri(backApex, pB, pA);
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+            geo.computeVertexNormals();
+            return geo;
+        }
+
+        function createParticles() {
+            if (!snowflakeTextures || snowflakeTextures.length === 0) createTextures();
+            const flakeGeo = createCrossedSnowflakeGeometry(1.0);
+            const microIceGeo = new THREE.OctahedronGeometry(0.22, 0);
+
+            const flakeMaterials = snowflakeTextures.map(tex => new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                map: tex,
+                emissive: 0xffffff,
+                emissiveMap: tex,
+                emissiveIntensity: 0.24,
+                alphaTest: 0.14,
+                transparent: true,
+                side: THREE.DoubleSide,
+                roughness: 0.22,
+                metalness: 0.05
+            }));
+
+            const iceCrystalMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.22,
+                metalness: 0.05,
+                roughness: 0.1,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.05
+            });
+
+            for (let i = 0; i < CONFIG.particles.count; i++) {
+                const r = Math.random();
+                let m, t, s;
+                if (r < 0.82) {
+                    const mat = flakeMaterials[i % flakeMaterials.length];
+                    m = new THREE.Mesh(flakeGeo, mat);
+                    t = 'SNOWFLAKE';
+                    s = 0.36 + Math.random() * 0.56;
+                } else {
+                    m = new THREE.Mesh(microIceGeo, iceCrystalMat);
+                    t = 'ICE_CRYSTAL';
+                    s = 0.45 + Math.random() * 0.65;
+                }
+                m.scale.set(s, s, s);
+                m.rotation.set((Math.random() - 0.5) * 0.8, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.8);
+                mainGroup.add(m);
+                particleSystem.push(new Particle(m, t, false));
+            }
+
+            // 树顶立体纯白五角星
+            const starGeo = createFivePointedStarGeometry(1.75, 0.72, 0.54);
+            const starMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.36,
+                metalness: 0.08,
+                roughness: 0.14,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.06,
+                envMapIntensity: 1.4
+            });
+            topStar = new THREE.Mesh(starGeo, starMat);
+            topStar.position.set(0, CONFIG.particles.treeHeight / 2 + 1.45, 0);
+            mainGroup.add(topStar);
+            mainGroup.add(photoMeshGroup);
+        }
+        function createDust(){const g=new THREE.TetrahedronGeometry(0.08,0);const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.82});for(let i=0;i<CONFIG.particles.dustCount;i++){const ms=new THREE.Mesh(g,m);ms.scale.setScalar(0.5+Math.random());mainGroup.add(ms);particleSystem.push(new Particle(ms,'DUST',true));}}
         function createDefaultPhotos(){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#050505';x.fillRect(0,0,512,512);x.strokeStyle='#eebb66';x.lineWidth=15;x.strokeRect(20,20,472,472);x.font='500 60px Times New Roman';x.fillStyle='#eebb66';x.textAlign='center';x.fillText("JOYEUX",256,230);x.fillText("NOEL",256,300);createPhotoTexture(c.toDataURL(),'default');}
         function createPhotoTexture(b,id){
             const img=new Image();
@@ -598,6 +865,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
             else{if(STATE.mode==='TREE'){STATE.rotation.y+=0.3*dt;STATE.rotation.x+=(0-STATE.rotation.x)*2.0*dt;}else STATE.rotation.y+=0.1*dt;}
             
             mainGroup.rotation.y=STATE.rotation.y;mainGroup.rotation.x=STATE.rotation.x;
+            if(topStar){topStar.rotation.y+=0.6*dt;}
             particleSystem.forEach(p=>p.update(dt,STATE.mode,STATE.focusTarget));
             composer.render();
         }
